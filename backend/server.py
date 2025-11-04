@@ -74,6 +74,49 @@ async def get_status_checks():
     
     return status_checks
 
+# Waitlist endpoint for early access email submission
+@api_router.post("/waitlist", response_model=WaitlistResponse)
+async def add_to_waitlist(submission: WaitlistSubmission):
+    """
+    Add an email to the waitlist collection.
+    Validates email format and prevents duplicates.
+    """
+    try:
+        # Check if email already exists
+        existing_email = await db.waitlist.find_one({"email": submission.email})
+        
+        if existing_email:
+            raise HTTPException(
+                status_code=400,
+                detail="This email is already registered for early access."
+            )
+        
+        # Create document with email and timestamp
+        waitlist_doc = {
+            "email": submission.email,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "source": "early_access_modal"
+        }
+        
+        # Insert into database
+        await db.waitlist.insert_one(waitlist_doc)
+        
+        logger.info(f"New waitlist signup: {submission.email}")
+        
+        return WaitlistResponse(
+            success=True,
+            message="Successfully added to waitlist!"
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error adding to waitlist: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to add email to waitlist. Please try again."
+        )
+
 # Include the router in the main app
 app.include_router(api_router)
 
