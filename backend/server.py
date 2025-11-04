@@ -37,6 +37,14 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
+# Waitlist Model for Early Access
+class WaitlistSubmission(BaseModel):
+    email: EmailStr
+
+class WaitlistResponse(BaseModel):
+    success: bool
+    message: str
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
