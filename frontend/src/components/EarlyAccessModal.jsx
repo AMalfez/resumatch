@@ -1,0 +1,131 @@
+import { useState } from 'react';
+import { X, Mail, Sparkles, Gift } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { toast } from 'sonner';
+
+export const EarlyAccessModal = ({ isOpen, onClose }) => {
+  const [email, setEmail] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    if (!email || !email.includes('@')) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    // Simulate API call
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+      toast.success('Welcome to early access! Check your email.');
+      
+      // Reset and close after showing success
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setEmail('');
+        onClose();
+      }, 2500);
+    }, 1000);
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        {!isSubmitted ? (
+          <>
+            <DialogHeader>
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent">
+                <Sparkles className="h-8 w-8 text-white" />
+              </div>
+              <DialogTitle className="text-center text-2xl font-bold">
+                Coming Soon!
+              </DialogTitle>
+              <DialogDescription className="text-center text-base">
+                The full edited resume feature is launching soon. Get early access and exclusive benefits!
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 py-4">
+              {/* Benefits */}
+              <div className="rounded-xl bg-muted/50 p-4 space-y-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <Gift className="h-4 w-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">50% Early Access Discount</p>
+                    <p className="text-xs text-muted-foreground">Limited time offer for first users</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-accent/10">
+                    <Sparkles className="h-4 w-4 text-accent" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Priority Access</p>
+                    <p className="text-xs text-muted-foreground">Be among the first to use this feature</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Email Form */}
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-sm font-medium">
+                    Email Address
+                  </Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="your.email@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="pl-10"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white font-semibold"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Submitting...' : 'Get Early Access'}
+                </Button>
+              </form>
+
+              <p className="text-center text-xs text-muted-foreground">
+                We'll notify you as soon as it's ready. No spam, promise!
+              </p>
+            </div>
+          </>
+        ) : (
+          <div className="py-8 text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+              <Sparkles className="h-8 w-8 text-primary animate-pulse" />
+            </div>
+            <h3 className="mb-2 text-xl font-bold text-foreground">
+              You're on the list!
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Check your email for confirmation and updates.
+            </p>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default EarlyAccessModal;
