@@ -15,7 +15,7 @@ export const EarlyAccessModal = ({ isOpen, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!email || !email.includes('@')) {
@@ -25,19 +25,35 @@ export const EarlyAccessModal = ({ isOpen, onClose }) => {
 
     setIsSubmitting(true);
     
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      toast.success('Welcome to early access! Check your email.');
+    try {
+      // Call the backend API to save email
+      const response = await axios.post(`${API}/waitlist`, {
+        email: email
+      });
       
-      // Reset and close after showing success
-      setTimeout(() => {
-        setIsSubmitted(false);
-        setEmail('');
-        onClose();
-      }, 2500);
-    }, 1000);
+      if (response.data.success) {
+        setIsSubmitted(true);
+        toast.success('Welcome to early access! Check your email.');
+        
+        // Reset and close after showing success
+        setTimeout(() => {
+          setIsSubmitted(false);
+          setEmail('');
+          onClose();
+        }, 2500);
+      }
+    } catch (error) {
+      console.error('Error submitting email:', error);
+      
+      // Handle specific error messages
+      if (error.response?.status === 400) {
+        toast.error(error.response.data.detail || 'This email is already registered.');
+      } else {
+        toast.error('Failed to submit. Please try again.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
